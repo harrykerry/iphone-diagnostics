@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iDevice Dashboard</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot" id="conn-dot" aria-hidden="true"></span>
+    <h1>iDevice Dashboard</h1>
+  </div>
+  <div class="topbar-right">
+    <span class="hint">local only &middot; nothing leaves this Mac</span>
+    <button id="theme-btn" class="icon-btn" title="Toggle light / dark">&#9681;</button>
+    <button id="refresh-btn" class="btn">Refresh</button>
+  </div>
+</header>
+
+<!-- Device summary strip -->
+<section class="devicebar" id="devicebar" hidden>
+  <div class="dev-left">
+    <strong id="dev-name">&mdash;</strong>
+    <span class="chip" id="dev-capacity">&mdash;</span>
+    <span class="chip subtle" id="dev-model">&mdash;</span>
+  </div>
+  <div class="dev-right">
+    <span id="dev-power" class="power">&mdash;</span>
+    <span class="batt-pill" id="dev-batt"><i id="batt-fill"></i><span id="batt-text">&mdash;</span></span>
+  </div>
+</section>
+
+<!-- States -->
+<div id="state-box" class="state-box">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="state-msg">Looking for a connected device&hellip;</p>
+  <p id="state-sub" class="state-sub"></p>
+</div>
+
+<nav class="tabs" id="tabs" hidden>
+  <button class="tab is-active" data-tab="overview">Overview</button>
+  <button class="tab" data-tab="apps">Apps</button>
+  <button class="tab" data-tab="backup">Backup</button>
+  <button class="tab" data-tab="log">Live Log</button>
+</nav>
+
+<main id="main" hidden>
+
+  <!-- ============== OVERVIEW ============== -->
+  <section class="panel is-active" data-panel="overview">
+    <div class="grid">
+
+      <!-- Device details -->
+      <article class="card span-2">
+        <header class="card-head">
+          <h2>Device</h2>
+          <button class="link-btn" id="copy-all">Copy all</button>
+        </header>
+        <dl class="kv" id="kv-device"></dl>
+      </article>
+
+      <div class="stack">
+        <!-- Battery -->
+        <article class="card">
+          <header class="card-head"><h2>Battery</h2></header>
+          <div class="meter-row">
+            <div class="meter" id="batt-meter"></div>
+            <dl class="kv compact" id="kv-batt"></dl>
+          </div>
+        </article>
+
+        <!-- Storage -->
+        <article class="card">
+          <header class="card-head"><h2>Storage</h2></header>
+          <div class="meter-row">
+            <div class="meter" id="stor-meter"></div>
+            <dl class="kv compact" id="kv-stor"></dl>
+          </div>
+          <div class="bar" id="stor-bar" role="img" aria-label="Storage breakdown"></div>
+          <div class="bar-legend" id="stor-legend"></div>
+        </article>
+
+        <!-- Health checks -->
+        <article class="card">
+          <header class="card-head">
+            <h2>Health Checks</h2>
+            <span id="checks-summary" class="summary-pill"></span>
+          </header>
+          <ul class="checks" id="checks"></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== APPS ============== -->
+  <section class="panel" data-panel="apps">
+    <article class="card">
+      <header class="card-head">
+        <h2>Installed Apps <span class="count" id="apps-count"></span></h2>
+        <div>
+          <input type="search" id="apps-filter" placeholder="Filter apps&hellip;" class="search">
+          <button class="btn" id="apps-refresh">Rescan</button>
+        </div>
+      </header>
+      <p class="note" id="apps-note">Scanning the device&hellip; this takes 10&ndash;60 seconds.</p>
+      <div class="table-wrap">
+        <table class="table" id="apps-table">
+          <thead><tr><th>Name</th><th>Version</th><th>Bundle ID</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============== BACKUP ============== -->
+  <section class="panel" data-panel="backup">
+    <article class="card">
+      <header class="card-head"><h2>Local Backup</h2></header>
+      <p class="note">
+        Runs <code>idevicebackup2 backup --full</code>. This is the same backup
+        format Finder makes. If backup encryption is enabled on the iPhone, it
+        will ask for your passcode on the device.
+      </p>
+      <div class="form-row">
+        <label for="backup-dest">Destination folder</label>
+        <input type="text" id="backup-dest" class="input" value="~/Documents/iPhone-Backups">
+        <button class="btn primary" id="backup-start">Start backup</button>
+      </div>
+      <pre class="console" id="backup-log">No backup run yet.</pre>
+    </article>
+  </section>
+
+  <!-- ============== LIVE LOG ============== -->
+  <section class="panel" data-panel="log">
+    <article class="card">
+      <header class="card-head">
+        <h2>Live Device Log</h2>
+        <div>
+          <input type="search" id="log-filter" placeholder="Filter lines&hellip;" class="search">
+          <button class="btn" id="log-toggle">Start</button>
+          <button class="btn" id="log-clear">Clear</button>
+        </div>
+      </header>
+      <p class="note">Streams <code>idevicesyslog</code> straight from the device.</p>
+      <pre class="console tall" id="log-out">Stopped.</pre>
+    </article>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span id="stamp"></span>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
