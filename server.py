@@ -181,7 +181,21 @@ def nominal_capacity(total_bytes):
 def list_devices():
     ok, out, err = run(["idevice_id", "-l"], timeout=10)
     if not ok:
-        return [], err
+        # "Unable to retrieve device list" means usbmuxd itself is unreachable,
+        # which is a different problem from "no iPhone plugged in". In a
+        # container it almost always means the socket mount is missing.
+        if "retrieve device list" in (err or "").lower():
+            in_docker = os.path.exists("/.dockerenv")
+            hint = (
+                "Cannot reach usbmuxd. The container needs the host's socket: "
+                "-v /var/run/usbmuxd:/var/run/usbmuxd (Linux hosts only - "
+                "Docker Desktop on macOS/Windows cannot pass USB through)."
+                if in_docker else
+                "Cannot reach usbmuxd. On macOS it ships with Apple's tooling; "
+                "on Linux start it with: sudo systemctl start usbmuxd"
+            )
+            return [], hint
+        return [], (err or "").strip()
     return [l.strip() for l in out.decode().splitlines() if l.strip()], None
 
 
